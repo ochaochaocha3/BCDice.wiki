@@ -32,4 +32,4 @@ GUIの場合、bcdiceGui.rbを読み込んで `mainBcDiceGui` 関数を実行す
 * 引数の個数による分岐は廃止する。
 * bcdice.rbはCLI版を起動するようにする。
 * GUI版はbcdiceGuiWindows.rbから起動できるようにする。
-* 引数の解析は標準ライブラリのoptparseを使うようにする。
+* 引数の解析は標準ライブラリのoptparseを使うようにし、CLIとGUIで共通にする。
