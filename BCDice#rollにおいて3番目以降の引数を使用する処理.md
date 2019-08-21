@@ -61,3 +61,15 @@
     * 成功判定
 * `diceBot/OrgaRain.rb:49:    dice, diceText = roll(diceCount, 10, @sortType)`
     * 並び替え
+* `diceBot/Postman.rb:87:    dice, diceText = roll(diceCount, 6, @sortTye)`
+* `diceBot/Raisondetre.rb:79:    dice, diceText = roll(rollCount, 10, @sortTye)`
+* `diceBot/Raisondetre.rb:133:    dice, diceText = roll(rollCount, 10, @sortTye)`
+    * 並び替え？（typoしている？）
+* `diceBot/SRS.rb:56:    total, dice_str, = roll(2, 6, @sortType && 1)`
+    * 並び替えだが、値は常に `true` となる
+* `diceBot/Strave.rb:79:    dice, diceText = roll(diceCount, 10, @sortType)`
+* `diceBot/Torg.rb:102:      dummy = roll(1, 20, 0)`
+* `diceBot/TunnelsAndTrolls.rb:165:      rollTotal, rollDiceResultText, roll_cnt1, rollDiceMaxCount, roll_n_max, roll_cnt_suc, roll_cnt_re = roll(dice_wk, 6, (sortType & 1))`
+    * 並び替え
+* `diceBot/TwilightGunsmoke.rb:76:    total, dice_str, = roll(2, 6, @sortType && 1)`
+    * 並び替えだが、値は常に `true` となる
