@@ -6,6 +6,10 @@
 * 返り値が多い分、処理が複雑。
     * すべて `roll` 内で処理するのではなく、返り値のクラスを作って処理を分担できないか？
 
+# 調査対象
+
+https://github.com/bcdice/BCDice/tree/f1da744aea852e1ef4e6d79ef329b428f4757385
+
 # 引数の意味
 
 1. `dice_cnt`：ダイスの個数
