@@ -1,16 +1,26 @@
-# 調査の動機
+# 背景
 
 * `BCDice#roll` の引数、返り値ともに個数が多すぎる。
 * 引数が多い分、処理が複雑。
     * 引数を減らして処理を簡潔にできないか？
-* 返り値が多い分、処理が複雑。
-    * すべて `roll` 内で処理するのではなく、返り値のクラスを作って処理を分担できないか？
 
-# 調査対象
+# 目的
+
+以上の背景から、予備調査として「`BCDice#roll` をどのような場合に多くの引数で呼び出さなければならないか」を把握することを目的として、ソースコードを調査した。通常、ダイスロールでは `2d6` のようにダイスの個数と面数を指定するため、それ以外の要素（`dice_sort` 以降）を引数で指定する場合、つまり引数を3個以上とする場合を「多くの引数で呼び出している」と定義した。
+
+# 調査方法
+
+次のコミット時点におけるソースコードを対象とした。
 
 https://github.com/bcdice/BCDice/tree/f1da744aea852e1ef4e6d79ef329b428f4757385
 
-# 引数の意味
+`src` ディレクトリで以下のコマンドを実行した。出力から手作業で、`BCDice#roll` を3引数以上で呼び出している部分を抽出した。
+
+```bash
+git grep -n -P '\broll\('
+```
+
+# `BCDice#roll` の引数の意味
 
 1. `dice_cnt [Integer]`：ダイスの個数
 2. `dice_max [Integer]`：ダイスの面数
@@ -20,7 +30,7 @@ https://github.com/bcdice/BCDice/tree/f1da744aea852e1ef4e6d79ef329b428f4757385
 6. `dice_diff [Integer]`：成功判定の目標値
 7. `dice_re [Integer]`：振り足しロールの閾値
 
-# （参考）返り値の意味
+# （参考）`BCDice#roll` の返り値の意味
 
 1. `total [Integer]`：出目の合計
 2. `dice_str [String]`：出目を並べた文字列
@@ -32,9 +42,29 @@ https://github.com/bcdice/BCDice/tree/f1da744aea852e1ef4e6d79ef329b428f4757385
 
 # 結果（要約）
 
+* 4番目以降の引数を使用する場合は非常に少ない。
+    * バラバラロール（[bcdiceCore.rb:1083](https://github.com/bcdice/BCDice/blob/f1da744aea852e1ef4e6d79ef329b428f4757385/src/bcdiceCore.rb#L1083)）
+    * 個数振り足しロール（[dice/RerollDice.rb:61](https://github.com/bcdice/BCDice/blob/f1da744aea852e1ef4e6d79ef329b428f4757385/src/dice/RerollDice.rb#L60-L61)）
+    * 上方無限ロール（[dice/UpperDice.rb:145](https://github.com/bcdice/BCDice/blob/f1da744aea852e1ef4e6d79ef329b428f4757385/src/dice/UpperDice.rb#L144-L145)）
+    * ゲームシステム固有ダイスボット
+        * diceBot/DoubleCross.rb（クリティカル（成功判定））
+        * diceBot/NinjaSlayer.rb（成功判定）→ [リファクタリング（PR #84）](https://github.com/bcdice/BCDice/pull/84)で使わなくなった
+* 4番目の引数 `dice_add` を使用する（0以外にする）のは、上方無限ロールのみ。
+* ゲームシステム固有ダイスボットで3番目以降の引数を使用する場合、ほとんどは3番目の引数 `dice_sort` を使用するだけ。
+    * ただし、以下のような問題が見つかった。
+        * typo：`@sortTye`
+        * 論理演算子の使い方の誤り：`@sortType && 1`（`@sortType` は整数であり常に真だから、`&& 1` をとっても必ず真）
+
+# 考察
+
+* ほとんどの場合、引数は `dice_cnt`、`dice_max`、`dice_sort` だけで十分。これだけが用意された単純なメソッドを用意することが、改善案として考えられる。
+* 4番目以降の引数を使用する場合が非常に少ないため、それらの場合の処理を `BCDice#roll` の外に出すと、処理をより単純化できると考えられる。上で述べた単純なメソッドを使用してさらに複雑な処理を行うメソッドを用意するべき。
+    * 特に `dice_add` を使用するのは上方無限ロールだけなので、この部分は `UpperRoll` に移動できるはず。
+* `dice_sort` の指定ミスが散見されるので、見直すべき。
+
 # 結果（詳細）
 
-* `bcdiceCore.rb:1087:      dice_dat = roll(dice_cnt, dice_max, (@diceBot.sortType & 2), 0, signOfInequality, diff)`
+* `bcdiceCore.rb:1083:      dice_dat = roll(dice_cnt, dice_max, (@diceBot.sortType & 2), 0, signOfInequality, diff)`
     * バラバラロール
 * `dice/AddDice.rb:298:    return @bcdice.roll(dice_wk, dice_max, sortType)`
     * 加算ロール
@@ -52,7 +82,7 @@ https://github.com/bcdice/BCDice/tree/f1da744aea852e1ef4e6d79ef329b428f4757385
     * 並び替え
 * `diceBot/DoubleCross.rb:156:      dice_dat = roll(dice_cnt, dice_max, (sortType & 2), 0, "", 0, critical)`
     * クリティカル（成功判定）
-* diceBot/DoubleCross.rb:182:        dice_dat = roll(dice_cnt, dice_max, (sortType & 2), 0, "", 0, critical)
+* `diceBot/DoubleCross.rb:182:        dice_dat = roll(dice_cnt, dice_max, (sortType & 2), 0, "", 0, critical)`
     * クリティカル（成功判定）
 * `diceBot/EmbryoMachine.rb:82:    dice_now, dice_str, = roll(2, 10, (sortType & 1))`
 * `diceBot/GehennaAn.rb:56:    diceValue, diceText, = roll(diceCount, 6, (sortType & 1))`
