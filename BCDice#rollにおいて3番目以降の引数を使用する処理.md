@@ -30,7 +30,9 @@ https://github.com/bcdice/BCDice/tree/f1da744aea852e1ef4e6d79ef329b428f4757385
 6. `cnt_suc [Integer]`：成功数
 7. `rerollCount [Integer]`：個数振り足しロールの振り足し数
 
-# 具体例
+# 結果（要約）
+
+# 結果（詳細）
 
 * `bcdiceCore.rb:1087:      dice_dat = roll(dice_cnt, dice_max, (@diceBot.sortType & 2), 0, signOfInequality, diff)`
     * バラバラロール
