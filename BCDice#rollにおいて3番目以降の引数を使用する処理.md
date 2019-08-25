@@ -14,7 +14,7 @@
 
 https://github.com/bcdice/BCDice/tree/f1da744aea852e1ef4e6d79ef329b428f4757385
 
-`src` ディレクトリで以下のコマンドを実行した。出力から手作業で、`BCDice#roll` を3引数以上で呼び出している部分を抽出した。
+`src` ディレクトリで以下のコマンドを実行した。その出力から手作業で、`BCDice#roll` を3引数以上で呼び出している部分を抽出した。
 
 ```bash
 git grep -n -P '\broll\('
