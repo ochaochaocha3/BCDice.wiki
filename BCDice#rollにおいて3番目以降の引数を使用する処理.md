@@ -4,6 +4,26 @@
 * 引数が多い分、処理が複雑。
     * 引数を減らして処理を簡潔にできないか？
 
+## `BCDice#roll` の引数の意味
+
+1. `dice_cnt [Integer]`：ダイスの個数
+2. `dice_max [Integer]`：ダイスの面数
+3. `dice_sort [Integer]`：並べ替え。0：ソートしない、1：足し算ダイスでソート有、2：バラバラロール（Bコマンド）でソート有。3：1＋2。
+4. `dice_add [Integer]`：`BCDice#roll` 内での振り足しの閾値？
+5. `dice_ul [String]`：成功判定の演算子
+6. `dice_diff [Integer]`：成功判定の目標値
+7. `dice_re [Integer]`：振り足しロールの閾値
+
+## （参考）`BCDice#roll` の返り値の意味
+
+1. `total [Integer]`：出目の合計
+2. `dice_str [String]`：出目を並べた文字列
+3. `numberSpot1 [Integer]`：1が出た個数
+4. `cnt_max [Integer]`：最高値の出目の個数
+5. `n_max [Integer]`：出目の最大値
+6. `cnt_suc [Integer]`：成功数
+7. `rerollCount [Integer]`：個数振り足しロールの振り足し数
+
 # 目的
 
 以上の背景から、「`BCDice#roll` をどのような場合に多くの引数で呼び出さなければならないか」を把握することを目的として、ソースコードを調査した。通常、ダイスロールでは `2d6` のようにダイスの個数と面数を指定するため、それ以外の要素（`dice_sort` 以降）を引数で指定する場合、つまり引数を3個以上とする場合を「多くの引数で呼び出している」と定義した。
@@ -19,26 +39,6 @@ https://github.com/bcdice/BCDice/tree/f1da744aea852e1ef4e6d79ef329b428f4757385
 ```bash
 git grep -n -P '\broll\('
 ```
-
-# `BCDice#roll` の引数の意味
-
-1. `dice_cnt [Integer]`：ダイスの個数
-2. `dice_max [Integer]`：ダイスの面数
-3. `dice_sort [Integer]`：並べ替え。0：ソートしない、1：足し算ダイスでソート有、2：バラバラロール（Bコマンド）でソート有。3：1＋2。
-4. `dice_add [Integer]`：`BCDice#roll` 内での振り足しの閾値？
-5. `dice_ul [String]`：成功判定の演算子
-6. `dice_diff [Integer]`：成功判定の目標値
-7. `dice_re [Integer]`：振り足しロールの閾値
-
-# （参考）`BCDice#roll` の返り値の意味
-
-1. `total [Integer]`：出目の合計
-2. `dice_str [String]`：出目を並べた文字列
-3. `numberSpot1 [Integer]`：1が出た個数
-4. `cnt_max [Integer]`：最高値の出目の個数
-5. `n_max [Integer]`：出目の最大値
-6. `cnt_suc [Integer]`：成功数
-7. `rerollCount [Integer]`：個数振り足しロールの振り足し数
 
 # 結果（要約）
 
