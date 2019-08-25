@@ -20,7 +20,7 @@ https://github.com/bcdice/BCDice/tree/f1da744aea852e1ef4e6d79ef329b428f4757385
 6. `dice_diff [Integer]`：成功判定の目標値
 7. `dice_re [Integer]`：振り足しロールの閾値
 
-# 返り値の意味
+# （参考）返り値の意味
 
 1. `total [Integer]`：出目の合計
 2. `dice_str [String]`：出目を並べた文字列
