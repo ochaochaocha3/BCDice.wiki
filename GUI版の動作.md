@@ -140,3 +140,17 @@ def onEnterTestInputCatched
   bcdice.recievePublicMessage(nick_e)
 end
 ```
+
+## BCDice本体がIRCボットに要求するインターフェース
+
+`BCDice#setIrcClient` でボットをBCDice本体（bcdiceCore.rbの `BCDice` クラス）に渡す。BCDice本体では、`@ircClient` を通してボットに指示が伝えられる。
+
+`@ircClient` が使われるBCDice本体のメソッドは以下のとおり（意外と少ない）。
+
+* `BCDice#quit()`：終了コマンド（`$quitCommand`）を受信したときに呼ばれる。
+* `BCDice#sendMessage(to, message)`：メッセージを送信するメソッド。主にBCDiceとCardTraderが呼び出す。
+    * `to`：送信先のチャンネル。
+    * `message`：送信するメッセージ。
+* `BCDice#sendMessageToOnlySender(message)`：送信者のみにメッセージを返信するメソッド。インスタンス変数 `@nick_e` を使用する。
+    * なお、cgiDiceBot.rbでは `nick_e` は必ず空文字列としている。したがって、ロール結果の文字列は `: 内容` の形になる。これの先頭に `"\n#{gameType} "` が付加されて、最終的な出力が生成される。
+* `BCDice#sendMessageToChannels(message)`：全チャンネルにメッセージを送信するメソッド。
